@@ -1,49 +1,49 @@
 import { NextFunction } from "express";
 import { type Request, type Response } from "express";
-import "dotenv/config"
+import "dotenv/config";
 import jwt from "jsonwebtoken";
 
 export interface JwtPayLoad {
-  id_func: string,
-  nome: string,
-  email:string
+  id_func: string;
+  nome: string;
+  email: string;
 }
 
 export interface AuthReq extends Request {
-  user?: JwtPayLoad
+  user?: JwtPayLoad;
 }
 export const ensureAuth = (
   request: AuthReq,
   response: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
-  const authHeader = request.headers.authorization
+  const authHeader = request.headers.authorization;
 
   if (!authHeader) {
-    return response.status(401).json({message: "Não foi provido autorização"})
+    return response
+      .status(401)
+      .json({ message: "Não foi provido autorização" });
   }
 
-  const [, token] = authHeader.split(" ")
+  const [, token] = authHeader.split(" ");
 
   if (!token) {
-    return response.status(401).json({message: "Formato de token invalido"})
+    return response.status(401).json({ message: "Formato de token invalido" });
   }
 
-  const JWT_SECRET = process.env.JWT_SECRET
+  const JWT_SECRET = process.env.JWT_SECRET;
 
   if (!JWT_SECRET) {
-    return response.status(500).json({message: "Chave não encontrada"})
-
-    
+    return response.status(500).json({ message: "Chave não encontrada" });
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayLoad
+    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayLoad; // aqui forçamos a tipagem do jwt.verify para JwtPayload (alias) e eu estou falando que é macarrão com batata.
 
-    request.user = decoded
+    request.user = decoded;
 
-    return next()
+    return next();
   } catch (error) {
-    return response.status(401).json({message: "JWT invalido ou expirado"})
+    return response.status(401).json({ message: "JWT invalido ou expirado" });
   }
-}
+};
